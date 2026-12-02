@@ -1,0 +1,1224 @@
+{
+  "name": "Dental Clinic AI Automation – Reminders, Reviews & Enquiry Reply",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 🦷 Dental Clinic AI Automation\n**3 modules in one workflow**\n1. ⏰ Appointment reminders (hourly)\n2. ⭐ After-visit Google review requests\n3. 💬 AI reply to new patient enquiries (webhook)\n\n**Setup (10 min)**\n1. Import the Google Sheet template (Appointments + Enquiries tabs) and paste its ID in the 3 Google Sheets nodes\n2. Edit the **Config** node (clinic name, phone, review link, your email)\n3. Connect credentials: Google Sheets, Gmail, OpenAI\n4. Click **Test: Appointments Demo** and **Test: Enquiry Demo**\n5. Set `demo_mode` to `false` and activate the workflow\n\n`demo_mode = true` sends every email to YOUR email, never to patients.",
+        "height": 520,
+        "width": 520,
+        "color": 4
+      },
+      "id": "124608a5-86ad-48a7-956d-f234dbafaf39",
+      "name": "Setup Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### ⏰ Reminders + ⭐ Reviews\nReads the Appointments sheet every hour.\nBooked + within 24h + not reminded → reminder email.\nCompleted + visit passed + not requested → review request.",
+        "height": 170,
+        "width": 420,
+        "color": 5
+      },
+      "id": "444377a7-f096-499a-9fa9-ac1a8e0237cc",
+      "name": "Note: Reminders and Reviews",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 💬 Enquiry auto-reply\nWebhook POST `/dental-enquiry` with `name, email, phone, service, message`.\nAI writes a short friendly reply (no medical advice), emails the patient, alerts the clinic, logs it.",
+        "height": 170,
+        "width": 420,
+        "color": 6
+      },
+      "id": "2a114f8d-cd12-41fe-854a-269103a9d91b",
+      "name": "Note: Enquiry Reply",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1632,
+        944
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "id": "ba633796-3663-47a7-ba20-87f12a2a3e8c",
+      "name": "Every Hour",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        560,
+        208
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "d028ffa5-edf0-438d-9938-834d1e1d91df",
+      "name": "Test: Appointments Demo",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        560,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dental-enquiry",
+        "options": {}
+      },
+      "id": "87bc5811-6a40-46df-9b5a-63539200d074",
+      "name": "Patient Enquiry Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        560,
+        688
+      ],
+      "webhookId": "05fcfaa0-3056-4367-8899-c5a4fe31ac79"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Fake patient enquiry so you can demo the enquiry flow without a real form\nreturn [{ json: { body: {\n  name: 'Sara Ahmed',\n  email: 'sara.ahmed@example.com',\n  phone: '+92 300 1234567',\n  service: 'Teeth whitening',\n  message: 'Hi, how much is teeth whitening and do you have any slots this weekend?'\n}}}];"
+      },
+      "id": "b0ac8098-e4e4-436b-9de0-a7173bc6a18a",
+      "name": "Demo Enquiry (Fake Data)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        784,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1eb0fbf1-e022-4e8b-bdda-b293d20ea5c6",
+              "name": "route",
+              "value": "live",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "7ee86110-f17e-4e9d-ad3b-e9d8f1747c36",
+      "name": "Route: Live",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        784,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "54b7ccbd-fa96-4cb5-b066-9d63daf9efaa",
+              "name": "route",
+              "value": "demo",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "d089a917-063d-4adf-af8b-f7563430d6ff",
+      "name": "Route: Demo",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        784,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "db9c8348-4022-4638-b031-a924ba4bd524",
+              "name": "route",
+              "value": "enquiry",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "6d692f3e-58f5-4bec-b659-08d0226e9e44",
+      "name": "Route: Enquiry",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1008,
+        784
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "120a512c-9d3c-44f5-b159-bc31a7202d0f",
+              "name": "clinic_name",
+              "value": "AB Dental",
+              "type": "string"
+            },
+            {
+              "id": "885999fc-2a08-490f-9623-3dead5749d9c",
+              "name": "clinic_phone",
+              "value": "+92 300 0000000",
+              "type": "string"
+            },
+            {
+              "id": "73ea3084-daca-4867-b721-2f9fee72fbb2",
+              "name": "clinic_address",
+              "value": "123 Main Boulevard, Lahore",
+              "type": "string"
+            },
+            {
+              "id": "ee88d161-b5bc-4a61-b30c-b33f74009f21",
+              "name": "clinic_hours",
+              "value": "Mon-Sat 10:00 AM - 8:00 PM",
+              "type": "string"
+            },
+            {
+              "id": "6fa2f6a6-b7f6-4ddb-a3a3-f9afdb41391e",
+              "name": "clinic_email",
+              "value": "sm9726460@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "726973a3-d818-4e12-88b4-345626e955d8",
+              "name": "services",
+              "value": "Check-ups, cleaning, whitening, fillings, root canal, braces, extractions",
+              "type": "string"
+            },
+            {
+              "id": "882ccdc9-34f0-44aa-b71d-84c904f9724e",
+              "name": "review_link",
+              "value": "https://g.page/r/YOUR_GOOGLE_REVIEW_LINK/review",
+              "type": "string"
+            },
+            {
+              "id": "1cd51ba9-7933-4fa1-b8b6-c22095a35e33",
+              "name": "timezone",
+              "value": "Asia/Karachi",
+              "type": "string"
+            },
+            {
+              "id": "c5c6d1df-d400-43f8-abd1-aab51fb6dae8",
+              "name": "tz_offset",
+              "value": "+05:00",
+              "type": "string"
+            },
+            {
+              "id": "60a3817e-6d75-4fad-b9d6-1d35998e9716",
+              "name": "reminder_hours_before",
+              "value": "24",
+              "type": "string"
+            },
+            {
+              "id": "a2f0ac29-d9eb-4847-bbd6-ccedf490e8b7",
+              "name": "demo_mode",
+              "value": "true",
+              "type": "string"
+            },
+            {
+              "id": "1d8111c8-8652-4ac3-8b26-13d30fbe0007",
+              "name": "demo_email",
+              "value": "YOUR_EMAIL@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "3143bd56-19de-4656-b8b6-f88ff34edf87",
+              "name": "openai_model",
+              "value": "gpt-4o-mini",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "b0b4a8bb-c5ce-4825-89f1-9312e69078c7",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1264,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "47167781-94f4-471e-b65d-139718b97449",
+              "leftValue": "={{ $json.route }}",
+              "rightValue": "enquiry",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b3cb579f-1454-480c-a9a1-1bc0da7bf529",
+      "name": "Enquiry?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1504,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "9d47ea41-90c3-46cb-91d9-25d1286af152",
+              "leftValue": "={{ $json.route }}",
+              "rightValue": "demo",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "79a66b35-ebc1-4f39-a2ab-26ca29371350",
+      "name": "Demo Mode?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1744,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Fake appointments with dates relative to NOW so the demo always works\nconst cfg = $('Config').first().json;\nconst off = cfg.tz_offset || '+05:00';\nfunction iso(hoursFromNow){\n  const d = new Date(Date.now() + hoursFromNow*3600*1000);\n  const r = new Date(Math.round(d.getTime()/1800000)*1800000); // round to nearest 30 min\n  const p = new Date(r.getTime() + (parseInt(off.slice(0,3))*60 + Math.sign(parseInt(off.slice(0,3)))*parseInt(off.slice(4,6)))*60000);\n  return p.toISOString().slice(0,19) + off;\n}\nconst rows = [\n ['A-DEMO-1','Ali Raza','ali.raza@example.com','+92 300 1111111','Teeth cleaning', iso(20),'Booked','',''],\n ['A-DEMO-2','Ayesha Malik','ayesha.malik@example.com','+92 301 2222222','Root canal consultation', iso(22),'Booked','',''],\n ['A-DEMO-3','Bilal Ahmed','bilal.ahmed@example.com','+92 302 3333333','Braces check-up', iso(72),'Booked','',''],\n ['A-DEMO-4','Sara Khan','sara.khan@example.com','+92 303 4444444','Teeth whitening', iso(-5),'Completed','yes',''],\n ['A-DEMO-5','Usman Tariq','usman.tariq@example.com','+92 304 5555555','Filling', iso(-4),'Completed','yes',''],\n ['A-DEMO-6','Hina Noor','hina.noor@example.com','+92 305 6666666','Check-up', iso(21),'Cancelled','','']\n];\nconst cols = ['appointment_id','patient_name','email','phone','service','appointment_datetime','status','reminder_sent','review_requested'];\nreturn rows.map(r => ({ json: Object.fromEntries(cols.map((c,i)=>[c,r[i]])) }));"
+      },
+      "id": "54fe5002-b633-41ae-b13a-c0c83a773951",
+      "name": "Demo Appointments (Fake Data)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1984,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/1qoLyk-q9eG9MxeA7gzHc3sfTeWO_ZwpBEIhlSDCSTKk/edit?usp=sharing",
+          "__regex": "https:\\/\\/(?:drive|docs)\\.google\\.com(?:\\/.*|)\\/d\\/([0-9a-zA-Z\\-_]+)(?:\\/.*|)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1138876871,
+          "mode": "list",
+          "cachedResultName": "Appointments",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qoLyk-q9eG9MxeA7gzHc3sfTeWO_ZwpBEIhlSDCSTKk/edit#gid=1138876871"
+        },
+        "options": {}
+      },
+      "id": "ecd4b4c3-7af3-4b51-add4-d2768457026b",
+      "name": "Get Appointments",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1984,
+        384
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "OVCpQ9O3pXMV1YmE",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Config').first().json;\nconst tz = cfg.timezone || 'Asia/Karachi';\nconst tzOffset = cfg.tz_offset || '+05:00';\nconst demo = String(cfg.demo_mode).toLowerCase() === 'true';\nconst now = new Date();\nfunction parse(s){\n  if(!s) return null; s = String(s).trim();\n  if(!/(Z|[+-]\\d{2}:?\\d{2})$/.test(s)) s = s.replace(' ','T') + tzOffset;\n  const d = new Date(s); return isNaN(d) ? null : d;\n}\nfunction fmt(d){\n  return d.toLocaleString('en-GB',{timeZone:tz,weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit',hour12:true});\n}\nfunction esc(t){ return String(t||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }\nfunction wrap(body){\n  return `<div style=\"font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:auto;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden\">\n  <div style=\"background:#0f766e;color:#fff;padding:18px 22px;font-size:20px;font-weight:bold\">🦷 ${esc(cfg.clinic_name)}</div>\n  <div style=\"padding:22px;color:#1f2937;font-size:15px;line-height:1.6\">${body}</div>\n  <div style=\"background:#f3f4f6;color:#6b7280;padding:14px 22px;font-size:12px\">${esc(cfg.clinic_address)} · ${esc(cfg.clinic_phone)} · ${esc(cfg.clinic_hours)}</div></div>`;\n}\n\nconst windowH = Number(cfg.reminder_hours_before || 24);\nconst out = [];\nfor (const it of $input.all()) {\n  const r = it.json;\n  const d = parse(r.appointment_datetime); if (!d) continue;\n  const status = String(r.status||'').trim().toLowerCase();\n  const sent = String(r.reminder_sent||'').trim().toLowerCase() === 'yes';\n  const hrs = (d - now) / 36e5;\n  if (status !== 'booked' || sent || hrs <= 0 || hrs > windowH || !r.email) continue;\n  const html = wrap(`<p>Hi ${esc(r.patient_name)},</p>\n  <p>This is a friendly reminder of your <b>${esc(r.service||'dental')}</b> appointment:</p>\n  <p style=\"background:#ecfdf5;border-left:4px solid #0f766e;padding:12px 14px;border-radius:6px\"><b>${esc(fmt(d))}</b></p>\n  <p>Need to reschedule? Just reply to this email or call us on <b>${esc(cfg.clinic_phone)}</b>.</p>\n  <p>See you soon!<br>${esc(cfg.clinic_name)} Team</p>`);\n  out.push({ json: { ...r, send_to: demo ? cfg.demo_email : r.email,\n    subject: (demo ? '[DEMO] ' : '') + 'Reminder: your appointment at ' + cfg.clinic_name + ' – ' + fmt(d),\n    html, reminder_sent: 'yes' } });\n}\nreturn out;"
+      },
+      "id": "415b8c38-c134-4ae8-b8cf-07607d00542f",
+      "name": "Find Reminders Due",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2240,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.send_to }}",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "bdafadaf-328d-48ae-9290-f494cb4b3681",
+      "name": "Send Appointment Reminder",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2496,
+        176
+      ],
+      "webhookId": "0819be20-b9f2-41aa-91bb-282093282e99",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "V84pJ9ka5OtkyppP",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1qoLyk-q9eG9MxeA7gzHc3sfTeWO_ZwpBEIhlSDCSTKk/edit?usp=sharing",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Appointments",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "appointment_id": "={{ $('Find Reminders Due').item.json.appointment_id }}",
+            "patient_name": "={{ $('Find Reminders Due').item.json.patient_name }}",
+            "email": "={{ $('Find Reminders Due').item.json.email }}",
+            "phone": "={{ $('Find Reminders Due').item.json.phone }}",
+            "service": "={{ $('Find Reminders Due').item.json.service }}",
+            "appointment_datetime": "={{ $('Find Reminders Due').item.json.appointment_datetime }}",
+            "status": "={{ $('Find Reminders Due').item.json.status }}",
+            "reminder_sent": "yes",
+            "review_requested": "={{ $('Find Reminders Due').item.json.review_requested }}"
+          },
+          "matchingColumns": [
+            "appointment_id"
+          ],
+          "schema": [
+            {
+              "id": "appointment_id",
+              "displayName": "appointment_id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "patient_name",
+              "displayName": "patient_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "service",
+              "displayName": "service",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "appointment_datetime",
+              "displayName": "appointment_datetime",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reminder_sent",
+              "displayName": "reminder_sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "review_requested",
+              "displayName": "review_requested",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "id": "bd768de1-b75e-47f9-b8c1-7041d44725f3",
+      "name": "Mark Reminder Sent",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2768,
+        176
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "OVCpQ9O3pXMV1YmE",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Config').first().json;\nconst tz = cfg.timezone || 'Asia/Karachi';\nconst tzOffset = cfg.tz_offset || '+05:00';\nconst demo = String(cfg.demo_mode).toLowerCase() === 'true';\nconst now = new Date();\nfunction parse(s){\n  if(!s) return null; s = String(s).trim();\n  if(!/(Z|[+-]\\d{2}:?\\d{2})$/.test(s)) s = s.replace(' ','T') + tzOffset;\n  const d = new Date(s); return isNaN(d) ? null : d;\n}\nfunction fmt(d){\n  return d.toLocaleString('en-GB',{timeZone:tz,weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit',hour12:true});\n}\nfunction esc(t){ return String(t||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }\nfunction wrap(body){\n  return `<div style=\"font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:auto;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden\">\n  <div style=\"background:#0f766e;color:#fff;padding:18px 22px;font-size:20px;font-weight:bold\">🦷 ${esc(cfg.clinic_name)}</div>\n  <div style=\"padding:22px;color:#1f2937;font-size:15px;line-height:1.6\">${body}</div>\n  <div style=\"background:#f3f4f6;color:#6b7280;padding:14px 22px;font-size:12px\">${esc(cfg.clinic_address)} · ${esc(cfg.clinic_phone)} · ${esc(cfg.clinic_hours)}</div></div>`;\n}\n\nconst out = [];\nfor (const it of $input.all()) {\n  const r = it.json;\n  const d = parse(r.appointment_datetime); if (!d) continue;\n  const status = String(r.status||'').trim().toLowerCase();\n  const asked = String(r.review_requested||'').trim().toLowerCase() === 'yes';\n  const hrsSince = (now - d) / 36e5;\n  if (status !== 'completed' || asked || hrsSince < 2 || hrsSince > 24*7 || !r.email) continue;\n  const html = wrap(`<p>Hi ${esc(r.patient_name)},</p>\n  <p>Thank you for visiting <b>${esc(cfg.clinic_name)}</b>. We hope you had a comfortable visit.</p>\n  <p>If you're happy with the care you received, would you share a quick Google review? It takes under a minute and helps other patients find us.</p>\n  <p style=\"text-align:center;margin:26px 0\"><a href=\"${esc(cfg.review_link)}\" style=\"background:#0f766e;color:#fff;padding:13px 26px;border-radius:8px;text-decoration:none;font-weight:bold\">Leave a review</a></p>\n  <p>If anything wasn't right, please reply to this email or call <b>${esc(cfg.clinic_phone)}</b> and we'll make it better.</p>\n  <p>Thank you,<br>${esc(cfg.clinic_name)} Team</p>`);\n  out.push({ json: { ...r, send_to: demo ? cfg.demo_email : r.email,\n    subject: (demo ? '[DEMO] ' : '') + 'How was your visit to ' + cfg.clinic_name + '?',\n    html, review_requested: 'yes' } });\n}\nreturn out;"
+      },
+      "id": "d86819aa-01e2-4a78-89b9-38aa25af44a6",
+      "name": "Find Review Requests",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2240,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.send_to }}",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "d9d07770-30a0-4755-bcd5-f439f676d142",
+      "name": "Send Review Request",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2496,
+        416
+      ],
+      "webhookId": "837ce02f-1b1c-434d-8e12-e3de406b4d6a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "V84pJ9ka5OtkyppP",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1qoLyk-q9eG9MxeA7gzHc3sfTeWO_ZwpBEIhlSDCSTKk/edit?usp=sharing",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Appointments",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "appointment_id": "={{ $('Find Review Requests').item.json.appointment_id }}",
+            "patient_name": "={{ $('Find Review Requests').item.json.patient_name }}",
+            "email": "={{ $('Find Review Requests').item.json.email }}",
+            "phone": "={{ $('Find Review Requests').item.json.phone }}",
+            "service": "={{ $('Find Review Requests').item.json.service }}",
+            "appointment_datetime": "={{ $('Find Review Requests').item.json.appointment_datetime }}",
+            "status": "={{ $('Find Review Requests').item.json.status }}",
+            "reminder_sent": "={{ $('Find Review Requests').item.json.reminder_sent }}",
+            "review_requested": "yes"
+          },
+          "matchingColumns": [
+            "appointment_id"
+          ],
+          "schema": [
+            {
+              "id": "appointment_id",
+              "displayName": "appointment_id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "patient_name",
+              "displayName": "patient_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "service",
+              "displayName": "service",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "appointment_datetime",
+              "displayName": "appointment_datetime",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reminder_sent",
+              "displayName": "reminder_sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "review_requested",
+              "displayName": "review_requested",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "id": "afe4a1ed-1ffc-4845-862d-f6c0aeee8bda",
+      "name": "Mark Review Requested",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2768,
+        416
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "OVCpQ9O3pXMV1YmE",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Config').first().json;\nconst b = $json.body || $json;\nconst enq = { name: b.name || 'there', email: b.email || '', phone: b.phone || '', service: b.service || '', message: b.message || '' };\nconst urgent = /(bleed|swell|swollen|severe|emergency|unbearable|knocked|broken tooth|abscess|fever|can't sleep|cannot sleep)/i.test(enq.message);\nconst system = `You write short, warm email replies for ${cfg.clinic_name}, a dental clinic.\nUse ONLY the clinic details below. Do not invent prices, discounts or availability.\nNever diagnose or give medical advice. If the patient mentions pain, swelling, bleeding or an emergency, tell them to call the clinic right away on ${cfg.clinic_phone}.\nMaximum 90 words. Plain text only. No subject line and no signature. Invite them to book by replying to this email or calling.\nClinic details: phone ${cfg.clinic_phone}; address ${cfg.clinic_address}; hours ${cfg.clinic_hours}; services ${cfg.services}.`;\nconst user = `Patient name: ${enq.name}\\nService of interest: ${enq.service}\\nMessage: ${enq.message}`;\nreturn [{ json: { ...enq, urgent, ai_body: { model: cfg.openai_model || 'gpt-4o-mini', temperature: 0.4,\n  messages: [{ role: 'system', content: system }, { role: 'user', content: user }] } } }];"
+      },
+      "id": "c5a1d70a-9c54-4f3a-ab63-3c2a77e05896",
+      "name": "Prepare Enquiry + AI Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1744,
+        784
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.ai_body) }}",
+        "options": {}
+      },
+      "id": "dc791e5b-5a4a-434a-98a1-314a6f98f02e",
+      "name": "AI: Write Reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1984,
+        784
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "FcOG8Uf3wL4zUVld",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Config').first().json;\nconst tz = cfg.timezone || 'Asia/Karachi';\nconst tzOffset = cfg.tz_offset || '+05:00';\nconst demo = String(cfg.demo_mode).toLowerCase() === 'true';\nconst now = new Date();\nfunction parse(s){\n  if(!s) return null; s = String(s).trim();\n  if(!/(Z|[+-]\\d{2}:?\\d{2})$/.test(s)) s = s.replace(' ','T') + tzOffset;\n  const d = new Date(s); return isNaN(d) ? null : d;\n}\nfunction fmt(d){\n  return d.toLocaleString('en-GB',{timeZone:tz,weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit',hour12:true});\n}\nfunction esc(t){ return String(t||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }\nfunction wrap(body){\n  return `<div style=\"font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:auto;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden\">\n  <div style=\"background:#0f766e;color:#fff;padding:18px 22px;font-size:20px;font-weight:bold\">🦷 ${esc(cfg.clinic_name)}</div>\n  <div style=\"padding:22px;color:#1f2937;font-size:15px;line-height:1.6\">${body}</div>\n  <div style=\"background:#f3f4f6;color:#6b7280;padding:14px 22px;font-size:12px\">${esc(cfg.clinic_address)} · ${esc(cfg.clinic_phone)} · ${esc(cfg.clinic_hours)}</div></div>`;\n}\n\nconst enq = $('Prepare Enquiry + AI Request').item.json;\nconst reply = ($json.choices && $json.choices[0] && $json.choices[0].message.content || '').trim() ||\n  `Thank you for contacting ${cfg.clinic_name}. Please call us on ${cfg.clinic_phone} and we'll be happy to help.`;\nconst bodyHtml = `<p>Hi ${esc(enq.name)},</p>` + reply.split(/\\n+/).map(p=>`<p>${esc(p)}</p>`).join('') +\n  `<p>Warm regards,<br>${esc(cfg.clinic_name)} Team</p>`;\nreturn [{ json: { ...enq, ai_reply: reply, urgent: enq.urgent,\n  patient_to: demo ? cfg.demo_email : enq.email,\n  clinic_to: demo ? cfg.demo_email : cfg.clinic_email,\n  patient_subject: (demo ? '[DEMO] ' : '') + 'Re: your enquiry – ' + cfg.clinic_name,\n  clinic_subject: (demo ? '[DEMO] ' : '') + (enq.urgent ? '🚨 URGENT enquiry: ' : 'New enquiry: ') + enq.name + (enq.service ? ' – ' + enq.service : ''),\n  patient_html: wrap(bodyHtml),\n  clinic_html: `<div style=\"font-family:Arial,sans-serif;font-size:15px\"><p><b>${enq.urgent ? '🚨 Possible urgent case – please call back first.' : 'New patient enquiry'}</b></p>\n  <p><b>Name:</b> ${esc(enq.name)}<br><b>Phone:</b> ${esc(enq.phone)}<br><b>Email:</b> ${esc(enq.email)}<br><b>Service:</b> ${esc(enq.service)}</p>\n  <p><b>Message:</b> ${esc(enq.message)}</p><hr><p><b>AI reply sent:</b></p><p>${esc(reply)}</p></div>` } }];"
+      },
+      "id": "a6742a5f-1f34-4e09-94f8-3bd1d1c56860",
+      "name": "Build Reply Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2224,
+        784
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.patient_to }}",
+        "subject": "={{ $json.patient_subject }}",
+        "message": "={{ $json.patient_html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "9e6b91f9-e097-4232-847f-4ecda785fa4a",
+      "name": "Send Reply to Patient",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2464,
+        784
+      ],
+      "webhookId": "e0ad9ebc-163a-4f05-ae15-51be3d62170a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "V84pJ9ka5OtkyppP",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Build Reply Email').item.json.clinic_to }}",
+        "subject": "={{ $('Build Reply Email').item.json.clinic_subject }}",
+        "message": "={{ $('Build Reply Email').item.json.clinic_html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "5bb82980-14dd-4557-ba8d-937c4b19b7e9",
+      "name": "Alert Clinic: New Enquiry",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2704,
+        784
+      ],
+      "webhookId": "e56234d7-3d9d-4700-913a-de2203dac48f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "V84pJ9ka5OtkyppP",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1qoLyk-q9eG9MxeA7gzHc3sfTeWO_ZwpBEIhlSDCSTKk/edit?usp=sharing",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Enquiries",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "received_at": "={{ $now.toISO() }}",
+            "name": "={{ $('Build Reply Email').item.json.name }}",
+            "email": "={{ $('Build Reply Email').item.json.email }}",
+            "phone": "={{ $('Build Reply Email').item.json.phone }}",
+            "service": "={{ $('Build Reply Email').item.json.service }}",
+            "message": "={{ $('Build Reply Email').item.json.message }}",
+            "ai_reply": "={{ $('Build Reply Email').item.json.ai_reply }}",
+            "urgent": "={{ $('Build Reply Email').item.json.urgent ? 'yes' : 'no' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "received_at",
+              "displayName": "received_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "service",
+              "displayName": "service",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "ai_reply",
+              "displayName": "ai_reply",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "urgent",
+              "displayName": "urgent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "id": "ff2da2ef-4603-4fbb-b9e7-43215ac0d212",
+      "name": "Log Enquiry",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2944,
+        784
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "OVCpQ9O3pXMV1YmE",
+          "name": "Google Sheets account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Every Hour": {
+      "main": [
+        [
+          {
+            "node": "Route: Live",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route: Live": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test: Appointments Demo": {
+      "main": [
+        [
+          {
+            "node": "Route: Demo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route: Demo": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Patient Enquiry Webhook": {
+      "main": [
+        [
+          {
+            "node": "Route: Enquiry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo Enquiry (Fake Data)": {
+      "main": [
+        [
+          {
+            "node": "Route: Enquiry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route: Enquiry": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Enquiry?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enquiry?": {
+      "main": [
+        [
+          {
+            "node": "Prepare Enquiry + AI Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Demo Mode?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo Mode?": {
+      "main": [
+        [
+          {
+            "node": "Demo Appointments (Fake Data)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Appointments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo Appointments (Fake Data)": {
+      "main": [
+        [
+          {
+            "node": "Find Reminders Due",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Find Review Requests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Appointments": {
+      "main": [
+        [
+          {
+            "node": "Find Reminders Due",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Find Review Requests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Reminders Due": {
+      "main": [
+        [
+          {
+            "node": "Send Appointment Reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Appointment Reminder": {
+      "main": [
+        [
+          {
+            "node": "Mark Reminder Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Review Requests": {
+      "main": [
+        [
+          {
+            "node": "Send Review Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Review Request": {
+      "main": [
+        [
+          {
+            "node": "Mark Review Requested",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Enquiry + AI Request": {
+      "main": [
+        [
+          {
+            "node": "AI: Write Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI: Write Reply": {
+      "main": [
+        [
+          {
+            "node": "Build Reply Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Reply Email": {
+      "main": [
+        [
+          {
+            "node": "Send Reply to Patient",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Reply to Patient": {
+      "main": [
+        [
+          {
+            "node": "Alert Clinic: New Enquiry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert Clinic: New Enquiry": {
+      "main": [
+        [
+          {
+            "node": "Log Enquiry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "9d7bc73d-8477-4644-971a-9e8ba997d5cb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fab75f1494f622d1947d8a9e2f041858e882360e6bc83f7425d406bf66eaf159"
+  },
+  "nodeGroups": [],
+  "id": "2c8hEPzqBFFwQfs6",
+  "tags": []
+}
